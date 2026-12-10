@@ -1,0 +1,95 @@
+name: Build Android app from a website URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Website URL to wrap, e.g. https://www.example.com"
+        required: true
+        type: string
+      build_target:
+        description: "Which app(s) to build"
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - tv
+          - phone
+      app_name:
+        description: "App name (optional, default: taken from the URL)"
+        required: false
+        type: string
+      icon_url:
+        description: "Direct link to a PNG/JPG/WebP icon (optional, default: letter icon)"
+        required: false
+        type: string
+      theme_color:
+        description: "Theme color, hex (optional)"
+        required: false
+        default: "#1f2937"
+        type: string
+      package_name:
+        description: "Android package id (optional, e.g. com.mycompany.myapp)"
+        required: false
+        type: string
+      phone_orientation:
+        description: "Phone screen rotation: system = follow auto-rotate toggle"
+        required: false
+        default: system
+        type: choice
+        options:
+          - system
+          - sensor
+          - portrait
+          - landscape
+      user_agent:
+        description: "Browser identity: auto, desktop, or custom"
+        required: false
+        default: auto
+        type: choice
+        options:
+          - auto
+          - desktop
+          - custom
+      custom_user_agent:
+        description: "Custom user-agent string (only when user_agent = custom)"
+        required: false
+        type: string
+      fullscreen_phone:
+        description: "Hide status/navigation bars on the phone app (TV is always fullscreen)"
+        required: false
+        default: false
+        type: boolean
+      version_name:
+        description: "Version name shown to users"
+        required: false
+        default: "1.0.0"
+        type: string
+      publish_release:
+        description: "Publish the APKs as a GitHub Release (easy download link)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-core.yml
+    with:
+      app_url: ${{ inputs.app_url }}
+      build_target: ${{ inputs.build_target }}
+      app_name: ${{ inputs.app_name }}
+      icon_url: ${{ inputs.icon_url }}
+      theme_color: ${{ inputs.theme_color }}
+      package_name: ${{ inputs.package_name }}
+      phone_orientation: ${{ inputs.phone_orientation }}
+      user_agent: ${{ inputs.user_agent }}
+      custom_user_agent: ${{ inputs.custom_user_agent }}
+      fullscreen_phone: ${{ inputs.fullscreen_phone }}
+      version_name: ${{ inputs.version_name }}
+      publish_release: ${{ inputs.publish_release }}
+      entry: en
+    secrets: inherit

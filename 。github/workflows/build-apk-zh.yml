@@ -1,0 +1,95 @@
+name: 网站打包成安卓应用（Web2APK）
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "要打包的网站地址，例如 https://www.example.com（必填）"
+        required: true
+        type: string
+      build_target:
+        description: "要打包哪种应用：both = 电视版＋手机版，tv = 只要电视版，phone = 只要手机版"
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - tv
+          - phone
+      app_name:
+        description: "应用名称（可不填，默认从网址自动取）"
+        required: false
+        type: string
+      icon_url:
+        description: "图标图片的直链，PNG/JPG/WebP（可不填，默认用字母图标）"
+        required: false
+        type: string
+      theme_color:
+        description: "主题色，十六进制色值（可不填）"
+        required: false
+        default: "#1f2937"
+        type: string
+      package_name:
+        description: "安卓包名（可不填，例如 com.mycompany.myapp）"
+        required: false
+        type: string
+      phone_orientation:
+        description: "手机版屏幕方向：system = 跟随系统自动旋转开关，sensor = 始终自动旋转，portrait = 锁定竖屏，landscape = 锁定横屏"
+        required: false
+        default: system
+        type: choice
+        options:
+          - system
+          - sensor
+          - portrait
+          - landscape
+      user_agent:
+        description: "浏览器标识（UA）：auto = 自动，desktop = 桌面版，custom = 自定义（在下一项里填）"
+        required: false
+        default: auto
+        type: choice
+        options:
+          - auto
+          - desktop
+          - custom
+      custom_user_agent:
+        description: "自定义 UA 字符串（仅当上一项选 custom 时才需要填）"
+        required: false
+        type: string
+      fullscreen_phone:
+        description: "手机版隐藏状态栏和导航栏（电视版始终全屏）"
+        required: false
+        default: false
+        type: boolean
+      version_name:
+        description: "显示给用户看的版本号"
+        required: false
+        default: "1.0.0"
+        type: string
+      publish_release:
+        description: "把 APK 发布到 Releases 页（方便下载）"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-core.yml
+    with:
+      app_url: ${{ inputs.app_url }}
+      build_target: ${{ inputs.build_target }}
+      app_name: ${{ inputs.app_name }}
+      icon_url: ${{ inputs.icon_url }}
+      theme_color: ${{ inputs.theme_color }}
+      package_name: ${{ inputs.package_name }}
+      phone_orientation: ${{ inputs.phone_orientation }}
+      user_agent: ${{ inputs.user_agent }}
+      custom_user_agent: ${{ inputs.custom_user_agent }}
+      fullscreen_phone: ${{ inputs.fullscreen_phone }}
+      version_name: ${{ inputs.version_name }}
+      publish_release: ${{ inputs.publish_release }}
+      entry: zh
+    secrets: inherit
